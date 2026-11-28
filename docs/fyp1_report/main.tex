@@ -2,8 +2,8 @@
 %  GEN3D -- FYP-1 Report, in the FAST-NUCES Peshawar thesis format
 %  Compile on Overleaf (upload this whole folder; compiler: pdfLaTeX):
 %     pdflatex main -> bibtex main -> pdflatex main -> pdflatex main
-%  1. Fill in the "Project details" block below (names, roll numbers, supervisors).
-%  2. Put the university logo as figures/nu_logo.png (a box is shown until then).
+%  1. Project details (names, roll numbers, supervisor, HoD) are in the block below.
+%  2. The university logo is figures/nu_logo.jpg (official FAST-NUCES logo from the thesis template).
 %  3. Complete Appendix A (use of generative AI tools), as the declaration requires.
 % =====================================================================
 \documentclass[12pt,a4paper,openany]{report}
@@ -39,18 +39,16 @@
 \newcommand{\projecttitle}{GEN3D: Single-Image 3D Mesh Generation\\and Texture-Aware Simplification}
 \newcommand{\projecttitleinline}{GEN3D: Single-Image 3D Mesh Generation and Texture-Aware Simplification}
 \newcommand{\studentA}{Mubashir Yaqoob}  \newcommand{\rollA}{23P-0601}
-\newcommand{\studentB}{Muhammad Uzair}   \newcommand{\rollB}{23P-XXXX}   % TODO: roll number
-\newcommand{\studentC}{Hadi Hassan}      \newcommand{\rollC}{23P-0XXX}   % TODO: roll number
+\newcommand{\studentB}{Muhammad Uzair}   \newcommand{\rollB}{23P-0620}
+\newcommand{\studentC}{Hadi Hassan}      \newcommand{\rollC}{23P-0545}
 \newcommand{\session}{2023-2027}
-\newcommand{\supervisor}{Supervisor Name}
-\newcommand{\cosupervisor}{Co-Supervisor Name}
-\newcommand{\coordinator}{FYP Coordinator Name}
-\newcommand{\hod}{HoD Name}
+\newcommand{\supervisor}{Mr. Fazle Basit}
+\newcommand{\hod}{Qasim Jan}
 \newcommand{\reportdate}{December, 2026}
 % ------------------------------------------------------------
 
-\newcommand{\logo}[1]{\IfFileExists{figures/nu_logo.png}%
-  {\includegraphics[width=#1]{nu_logo.png}}%
+\newcommand{\logo}[1]{\IfFileExists{figures/nu_logo.jpg}%
+  {\includegraphics[width=#1]{nu_logo.jpg}}%
   {\framebox[#1][c]{\rule{0pt}{#1}\raisebox{0.45\height}{\small university logo}}}}
 \newcommand{\signline}{Signature: \rule{1.4in}{0.4pt}}
 
@@ -70,9 +68,9 @@
 % ======================= Title page =======================
 \begin{titlepage}
 \centering
-\vspace*{1cm}
+\vspace*{0cm}
 {\LARGE\bfseries \projecttitle\par}
-\vspace{1.6cm}
+\vspace{1.2cm}
 {\large Project Team\par}
 \vspace{0.3cm}
 {\Large
@@ -81,19 +79,15 @@
 \studentB & \rollB \\
 \studentC & \rollC \\
 \end{tabular}\par}
-\vspace{1.4cm}
+\vspace{1cm}
 {\large Session \session\par}
-\vspace{1.2cm}
+\vspace{0.9cm}
 {\large Supervised by\par}
 \vspace{0.2cm}
 {\Large \supervisor\par}
-\vspace{0.4cm}
-{\large Co-Supervised by\par}
-\vspace{0.2cm}
-{\Large \cosupervisor\par}
-\vspace{1cm}
-\logo{4.2cm}\par
-\vspace{1cm}
+\vspace{0.8cm}
+\logo{4cm}\par
+\vspace{0.8cm}
 {\large\bfseries Department of Computer Science\par}
 \vspace{0.6cm}
 {\large\bfseries National University of Computer and Emerging Sciences\\Peshawar, Pakistan\par}
@@ -137,19 +131,8 @@ We declare that:
 \supervisor & \signline \\
 \end{tabular*}
 
-\noindent\textbf{Co-Supervisor}\\
-\noindent\begin{tabular*}{\textwidth}{@{\hspace{1em}}l@{\extracolsep{\fill}}r@{}}
-\cosupervisor & \signline \\
-\end{tabular*}
-
 \vspace{2cm}
 \begin{center}
-\rule{2.6in}{0.4pt}\\[2pt]
-\coordinator\\
-FYP Coordinator\\
-National University of Computer and Emerging Sciences, Peshawar
-
-\vspace{1.6cm}
 \rule{2.6in}{0.4pt}\\[2pt]
 \hod\\
 HoD of Department of Computer Science\\
@@ -159,7 +142,7 @@ National University of Computer and Emerging Sciences
 % ======================= Acknowledgements =======================
 \chapter*{\centering Acknowledgements}
 \thispagestyle{empty}
-We thank our supervisor, \supervisor, and our co-supervisor, \cosupervisor, for their guidance during the first part of this project. We also thank the Department of Computer Science for its support, and the maintainers of Objaverse, Amazon Berkeley Objects, ShapeNet and Occupancy Networks for making their data and code publicly available. Free GPU time from Kaggle made the training in this report possible.
+We thank our supervisor, \supervisor, for his guidance during the first part of this project. We also thank the Department of Computer Science for its support, and the maintainers of Objaverse, Amazon Berkeley Objects, ShapeNet and Occupancy Networks for making their data and code publicly available. Free GPU time from Kaggle made the training in this report possible.
 
 \vspace{1cm}
 \begin{flushright}
