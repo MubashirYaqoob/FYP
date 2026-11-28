@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<title>GEN3D: Team Guide (Roman Urdu)</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+body { font-family: Cambria, Georgia, "Times New Roman", serif; font-size: 11pt; line-height: 1.5; color: #111; margin: 0; }
+h1 { font-size: 22pt; margin: 0 0 4pt; }
+h2 { font-size: 15pt; margin: 22pt 0 6pt; border-bottom: 1px solid #999; padding-bottom: 2pt; page-break-after: avoid; }
+h3 { font-size: 12pt; margin: 14pt 0 4pt; page-break-after: avoid; }
+p { margin: 0 0 7pt; }
+ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+li { margin-bottom: 2pt; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; }
+pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f4f4f4; border: 1px solid #ddd; padding: 6pt 8pt; white-space: pre-wrap; page-break-inside: avoid; margin: 4pt 0 9pt; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 10pt; page-break-inside: avoid; }
+th, td { border: 1px solid #aaa; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+th { background: #eee; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+figure { margin: 6pt 0 12pt; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; max-height: 95mm; border: 1px solid #ccc; }
+figcaption { font-size: 9.5pt; color: #333; margin-top: 3pt; }
+.cover { border-bottom: 2px solid #111; padding-bottom: 8pt; margin-bottom: 12pt; }
+.meta { color: #444; font-size: 10pt; }
+.box { border: 1px solid #888; padding: 6pt 9pt; margin: 6pt 0 10pt; page-break-inside: avoid; }
+.toc li { margin: 0; }
+.pb { page-break-before: always; }
+.small { font-size: 9.5pt; color: #333; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>GEN3D: Project aur Code Samajhne ki Guide</h1>
+  <div class="meta">Team ke liye, Roman Urdu mein · FYP-1 (40%) · 28 November 2026</div>
+</div>
+
+<p>Ye guide is liye hai ke team ka har member project ko shuru se aakhir tak samajh sake: hum kya bana rahe hain, code mein kaunsi file kya karti hai, model andar se kaise kaam karta hai, demo kaise chalta hai, aur FYP-1 mein kya hai aur FYP-2 mein kya aayega. Agar presentation mein koi sawal ho to "Aam sawal aur jawab" wala hissa (section 12) zaroor parhein.</p>
+
+<ol class="toc">
+  <li>Project ek nazar mein</li>
+  <li>FYP-1 aur FYP-2 ki taqseem</li>
+  <li>Zaroori alfaaz (glossary)</li>
+  <li>Folder aur files: kya kahan hai</li>
+  <li>Data ka safar (dataset se training data tak)</li>
+  <li>Model andar se (GEN3D-Gen)</li>
+  <li>Training kaise hoti hai</li>
+  <li>Photo se mesh kaise banta hai</li>
+  <li>Evaluation aur nateeje</li>
+  <li>Demo chalana</li>
+  <li>Settings file (configs/default.yaml)</li>
+  <li>Aam sawal aur jawab</li>
+  <li>Jo masle aaye aur unka hal</li>
+</ol>
+
+<h2>1. Project ek nazar mein</h2>
+<p><b>Masla:</b> Kisi cheez ka 3D model haath se banana mehenga aur lamba kaam hai. Jo AI models ek photo se 3D bana dete hain, wo bahut "bhaari" mesh dete hain (laakhon triangles). Inhe aam tools se halka (low-poly) karo to texture (rang, design) kharab ho jata hai.</p>
+<p><b>Hamara hal (GEN3D):</b> do stages.</p>
+<ul>
+  <li><b>Stage 1, Photo se 3D:</b> ek photo do, hamara khud ka train kiya hua model (GEN3D-Gen) rangeen 3D mesh banata hai.</li>
+  <li><b>Stage 2, Mesh ko halka karna:</b> hamara apna simplifier (D-QEM = QEM + Transformer) mesh ke triangles kam karega lekin texture ko bachayega. <b>Ye FYP-2 ka kaam hai.</b></li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 700 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Cambria, Georgia, serif" font-size="12">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+  <g fill="none" stroke="#222" stroke-width="1.2">
+    <rect x="5" y="40" width="80" height="44"/><rect x="110" y="40" width="95" height="44"/><rect x="230" y="40" width="110" height="44"/>
+    <rect x="365" y="40" width="95" height="44"/><rect x="485" y="40" width="85" height="44"/>
+    <rect x="600" y="40" width="95" height="44" stroke-dasharray="4 3"/>
+    <line x1="85" y1="62" x2="108" y2="62" marker-end="url(#a)"/><line x1="205" y1="62" x2="228" y2="62" marker-end="url(#a)"/>
+    <line x1="340" y1="62" x2="363" y2="62" marker-end="url(#a)"/><line x1="460" y1="62" x2="483" y2="62" marker-end="url(#a)"/>
+    <line x1="570" y1="62" x2="598" y2="62" marker-end="url(#a)" stroke-dasharray="4 3"/>
+    <rect x="1" y="18" width="575" height="80" stroke="#888"/>
+  </g>
+  <g fill="#111" text-anchor="middle">
+    <text x="45" y="59">Photo</text><text x="45" y="74" font-size="10">224×224</text>
+    <text x="157" y="59">DINOv2</text><text x="157" y="74" font-size="10">encoder</text>
+    <text x="285" y="59">3D points +</text><text x="285" y="74" font-size="10">551 features</text>
+    <text x="412" y="59">2 MLPs</text><text x="412" y="74" font-size="10">andar? rang?</text>
+    <text x="527" y="59">Marching</text><text x="527" y="74" font-size="10">cubes → mesh</text>
+    <text x="647" y="59">D-QEM</text><text x="647" y="74" font-size="10">low-poly</text>
+    <text x="288" y="13" font-size="11">Stage 1: GEN3D-Gen (FYP-1, ho chuka)</text>
+    <text x="647" y="112" font-size="11">Stage 2 (FYP-2)</text>
+  </g>
+</svg>
+<figcaption>Figure 1. GEN3D ka flow. Bara dabba Stage 1 hai (FYP-1 mein bana). Dotted dabba Stage 2 hai (FYP-2).</figcaption>
+</figure>
+
+<h2>2. FYP-1 aur FYP-2 ki taqseem</h2>
+<p>Team ne 28 November 2026 ko faisla kiya ke Stage 2 ka saara kaam FYP-2 mein hoga, taa ke FYP-1 mein sirf Stage 1 poori tarah dikhaya jaye. Is liye demo mein "Step 2: Make it low-poly" wala panel band kar diya gaya hai (code mehfooz hai, sirf setting se chhupa hai).</p>
+<table>
+<tr><th style="width:50%">FYP-1 (40%): jo ho chuka</th><th>FYP-2 (60%): jo aage karna hai</th></tr>
+<tr><td>
+<ul>
+<li>Dataset: Objaverse-LVIS (7,467 objects), ABO, ShapeNet chairs</li>
+<li>Apna inside/outside labelling method (occupancy)</li>
+<li>Blender renders, calibrated cameras</li>
+<li>GEN3D-Gen model (DINOv2 + MLPs) likha aur train kiya</li>
+<li>4 trained versions (v1, v1-chair, v1-dining, v2-chair)</li>
+<li>Occupancy Networks wale tareeqe se evaluation</li>
+<li>Gradio demo: photo → rangeen 3D mesh</li>
+<li>Report, poster, explainer video</li>
+</ul></td><td>
+<ul>
+<li>Apna UV-aware QEM (seam lock ke saath)</li>
+<li>D-QEM: edge features, labels, Transformer training</li>
+<li>Asli texture maps (xatlas UV + baking); abhi sirf vertex colours hain</li>
+<li>Baaki categories (table, sofa, cupboard, stool)</li>
+<li>Generator ki behtari (zyada data/epochs)</li>
+<li>Simplification evaluation: PyMeshLab vs hamara QEM vs D-QEM (50/25/10%)</li>
+<li>Demo mein Stage 2 wapas lana</li>
+</ul></td></tr>
+</table>
+
+<h2>3. Zaroori alfaaz (glossary)</h2>
+<table>
+<tr><th style="width:22%">Lafz</th><th>Matlab (aasaan alfaaz mein)</th></tr>
+<tr><td>Mesh</td><td>3D shakal jo bahut se chhote triangles se bani hoti hai. Har kona "vertex" kehlata hai, har triangle "face".</td></tr>
+<tr><td>Low-poly</td><td>Kam triangles wala mesh: halka, games aur mobile ke liye acha.</td></tr>
+<tr><td>Occupancy</td><td>Kisi 3D point ke liye jawab "andar" (1) ya "bahar" (0). Hamara model har point ki andar hone ki probability batata hai.</td></tr>
+<tr><td>Occupancy Network (ONet)</td><td>2019 ka mashhoor paper/method jis par hamara model based hai. Hum isi ke tareeqe se results naapte hain.</td></tr>
+<tr><td>DINOv2</td><td>Meta ka pretrained image model (Vision Transformer). Ye photo ko "samajhne" wale features nikalta hai. Hum iska chhota version (ViT-S/14) use karte hain.</td></tr>
+<tr><td>Patch / token</td><td>DINOv2 photo ko 14×14 pixel ke tukron mein kaat-ta hai (16×16 = 256 tukre). Har tukra ek token banta hai: 384 numbers.</td></tr>
+<tr><td>Feature map</td><td>16×16 ka grid jis ke har cell mein us jagah ki detail (256 numbers) hoti hai.</td></tr>
+<tr><td>Pixel-aligned feature</td><td>3D point ko photo par project karke, photo ki usi jagah ka feature uthana.</td></tr>
+<tr><td>Positional encoding</td><td>(x, y, z) ko sin/cos ki 6 frequencies se 39 numbers mein phailana, taa ke model barik details seekh sake.</td></tr>
+<tr><td>MLP</td><td>Chhota neural network (layers of numbers). Hamare paas do hain: occupancy MLP aur texture MLP.</td></tr>
+<tr><td>Marching cubes</td><td>Algorithm jo grid ki probabilities se surface (triangles) banata hai, jahan probability 0.5 hai.</td></tr>
+<tr><td>Fine-tune</td><td>Pehle se train model ko naye/khaas data par thoda aur train karna.</td></tr>
+<tr><td>Frozen</td><td>Model ka wo hissa jo training mein nahi badalta.</td></tr>
+<tr><td>Epoch</td><td>Training data ka ek poora chakkar.</td></tr>
+<tr><td>Checkpoint (.pt)</td><td>Train kiye hue model ki file (weights). Maslan <code>best_v2_chair.pt</code>.</td></tr>
+<tr><td>View-centric</td><td>Shakal ko camera ke hisaab se rakhna. Is se 3D models ka asal rukh (orientation) farq nahi dalta.</td></tr>
+<tr><td>IoU</td><td>Intersection over Union: predicted aur asli shakal kitni milti hain (0 se 1, zyada behtar).</td></tr>
+<tr><td>Chamfer distance</td><td>Do surfaces ke points ka ausat faasla (kam behtar).</td></tr>
+<tr><td>Normal consistency</td><td>Surface ki simt (normals) kitni sahi hai (0 se 1, zyada behtar).</td></tr>
+<tr><td>F-score@1%</td><td>Kitne surface points 1% faasle ke andar sahi hain (zyada behtar).</td></tr>
+<tr><td>QEM</td><td>Quadric Error Metric (1997): mesh halka karne ka standard algorithm. Ye sirf shakal dekhta hai, texture nahi.</td></tr>
+<tr><td>D-QEM</td><td>Hamara idea: QEM + Transformer jo seekhe ke kaun sa edge hatane se texture kharab hoga. (FYP-2)</td></tr>
+<tr><td>Kaggle</td><td>Free GPU wali website jahan hamari training aur heavy kaam chalta hai.</td></tr>
+</table>
+
+<h2 class="pb">4. Folder aur files: kya kahan hai</h2>
+<pre>GEN/
+  configs/default.yaml      saari settings ek jagah (koi value code mein hard-code nahi)
+  gen3d/                    hamara Python package (asal logic)
+    generator/encoder.py    DINOv2 encoder (aur ResNet-18 comparison ke liye)
+    generator/model.py      GEN3D-Gen: positional encoding, projection, 2 MLPs, loss, IoU
+    generator/extract.py    photo tayyar karna, mesh nikalna, safai, photo ke rang
+    data/mesh_io.py         GLB 3D file load + normalise + surface points
+    data/occupancy.py       hamara inside/outside labelling method
+    data/dataset.py         training ke liye PyTorch dataset (photo + points)
+    utils/common.py         config load, paths
+    simplify/               (khali) QEM / D-QEM yahan aayega, FYP-2
+    eval/                   (khali) metrics abhi scripts/evaluate.py mein hain
+  scripts/                  ek ek kaam ke chalne wale programs (neeche table)
+  app/demo.py               Gradio demo (web page)
+  app/examples/             demo ki misaali photos
+  kaggle/                   Kaggle notebooks + unke downloaded nateeje (_out/)
+  docs/report/              LaTeX report (Overleaf par compile)
+  docs/poster/              poster
+  docs/technical_issues_log.md   masle aur unke hal
+  docs/meetings.md          supervisor meetings ka log (team bhare)
+  outputs/                  checkpoints, meshes, figures (git mein nahi)
+  data/                     dataset files (git mein nahi)
+  PLAN.md                   poora plan aur rubric</pre>
+
+<h3>scripts/ ki har file</h3>
+<table>
+<tr><th style="width:30%">File</th><th>Kaam</th></tr>
+<tr><td><code>build_candidates.py</code></td><td>Objaverse-LVIS se ~8,000 objects chunna (filters, categories, train/val/test split). Abhi download nahi.</td></tr>
+<tr><td><code>download_objaverse.py</code></td><td>Chune hue objects ki GLB files download (apna downloader, Windows ke masle ki wajah se).</td></tr>
+<tr><td><code>check_meshes.py</code></td><td>Har file kholo: load hoti hai? texture hai? chapti/scene to nahi? PASS / REJECT / REVIEW.</td></tr>
+<tr><td><code>preprocess.py</code></td><td>Har PASS object ke liye training data: 100k points + andar/bahar label + 50k rangeen surface points.</td></tr>
+<tr><td><code>render_blender.py</code></td><td>Blender ke andar chalta hai: har object ki 16 tasveerein, camera ki maloomat ke saath.</td></tr>
+<tr><td><code>make_review_sheets.py</code></td><td>Thumbnails ki sheets taa ke insaan aankh se kharab objects nikal sake.</td></tr>
+<tr><td><code>build_abo_candidates.py</code></td><td>Doosra dataset ABO (Amazon ke 3D products) ki list banana.</td></tr>
+<tr><td><code>fetch_onet_category.py</code></td><td>ShapeNet ka sirf chair wala hissa (11.4 GB) ONet ke 73 GB zip se nikalna.</td></tr>
+<tr><td><code>import_shapenet_onet.py</code></td><td>ShapeNet/ONet files ko hamare format mein badalna (camera conversion samet).</td></tr>
+<tr><td><code>train_generator.py</code></td><td>Model ki training (Kaggle GPU par). Fine-tune, resume, overfit test ke options.</td></tr>
+<tr><td><code>evaluate.py</code></td><td>Test objects par IoU, Chamfer, normal consistency, F-score (ONet wala tareeqa).</td></tr>
+<tr><td><code>generate_mesh.py</code></td><td>Command line se: photo → mesh (.glb).</td></tr>
+<tr><td><code>visualize_pipeline.py</code></td><td>Model ke andar ka step-by-step figure (demo ka "Inside the model" panel yahi use karta hai).</td></tr>
+<tr><td><code>visualize_sample.py</code></td><td>Preprocess ka nateeja aankh se check karne ki tasveer.</td></tr>
+</table>
+
+<h2>5. Data ka safar</h2>
+<p>Model ko seekhne ke liye do cheezein chahiye: <b>photo</b> (input) aur <b>sahi jawab</b> (har 3D point andar hai ya bahar, aur surface ka rang). Ye hum ne 3D models se khud banaye.</p>
+<ol>
+<li><b>Chunna:</b> Objaverse-LVIS ke 46,207 objects mein se filters ke baad 8,000 chune (1,000+ categories). Wajah: model "chair" nahi balke "3D shakal" seekhe (class-agnostic).</li>
+<li><b>Download + check:</b> 8,000 → 7,630 PASS.</li>
+<li><b>Labels (preprocess):</b> Objaverse ke models aksar band (watertight) nahi hote, to "andar" ka matlab hi nahi banta. Hum ne apna tareeqa banaya: 256³ voxel grid, surface ke qareeb wale voxels "deewar", baahar se flood fill; jahan flood nahi pahuncha wo "andar". Nateeja: <b>7,467 saaf objects</b>, har ek ke 100,000 labelled points.</li>
+<li><b>Renders:</b> Blender se har object ki 16 tasveerein (224×224), camera ki position aur lens (35 mm) save. Ek check figure mein 3D points ko tasveer par project karke dekha ke camera bilkul sahi hai.</li>
+<li><b>Mazeed data:</b> chairs kam theen, is liye ABO (asli Amazon products) aur ShapeNet chairs (ONet wala, 6,778 chairs) bhi jode.</li>
+</ol>
+<figure><img src="../report/figures/preprocess_check.png" alt="preprocess check"><figcaption>Figure 2. Preprocess ka nateeja: rangeen surface points, "andar" wale points, aur band (watertight) surface.</figcaption></figure>
+
+<h2 class="pb">6. Model andar se (GEN3D-Gen)</h2>
+<p>Model ka kaam: photo dekh kar 3D dabbe (−0.55 se +0.55) ke kisi bhi point ke liye batana ke (1) wo chair ke andar hai ya nahi, aur (2) us ka rang kya hai. Kul 23.4M parameters, jin mein se 9.0M train hote hain.</p>
+
+<h3>6.1 Encoder: <code>gen3d/generator/encoder.py</code></h3>
+<ul>
+<li>Photo 224×224 → DINOv2 ViT-S/14 → 257 tokens (1 CLS + 256 patches), har ek 384 numbers.</li>
+<li>Pehle 8 transformer blocks <b>frozen</b> (Meta ki seekhi samajh mehfooz), aakhri 4 hum ne <b>fine-tune</b> kiye.</li>
+<li>Do outputs: <b>global feature</b> (CLS → Linear → 256 numbers, poori photo ka khulasa) aur <b>feature map</b> (patches → 16×16 grid → 1×1 conv → 16×16×256).</li>
+</ul>
+
+<h3>6.2 Ek point ke 551 numbers: <code>model.py → point_features()</code></h3>
+<table>
+<tr><th>Hissa</th><th class="n">Numbers</th><th>Kahan se</th></tr>
+<tr><td>Positional encoding</td><td class="n">39</td><td>(x,y,z) + sin/cos, 6 frequencies: 3 + 3×2×6</td></tr>
+<tr><td>Global feature</td><td class="n">256</td><td>CLS token se</td></tr>
+<tr><td>Pixel-aligned feature</td><td class="n">256</td><td>point ko photo par project karke feature map se (bilinear)</td></tr>
+<tr><td><b>Kul</b></td><td class="n"><b>551</b></td><td></td></tr>
+</table>
+<p>Projection pinhole camera ka formula hai (camera 2.0 units door, focal length 245 px):</p>
+<pre>u = fx * x / (-z) + cx        v = cy - fy * y / (-z)</pre>
+
+<h3>6.3 Do MLPs</h3>
+<p>Dono ka dhancha ek jaisa (<code>PointMLP</code>): Linear 551→256, phir 5 ResBlocks (skip connection ke saath), phir output.</p>
+<ul>
+<li><b>Occupancy MLP</b> → 1 number (logit) → sigmoid → probability. 0.5 se zyada = andar.</li>
+<li><b>Texture MLP</b> → 3 numbers → sigmoid → RGB rang.</li>
+</ul>
+<pre>enc   = model.encode(image)                 # DINOv2 sirf EK baar
+logit = model.occupancy_logits(enc, points, t, K)
+rgb   = model.colour(enc, surface_points, t, K)</pre>
+<figure><img src="../report/figures/pipeline_inside.png" alt="inside the model"><figcaption>Figure 3. Model ke andar ka figure (demo ka "Inside the model" panel): photo, DINOv2 features, photo par project hue points, andar ki probability ke slices, rangeen points, aakhri mesh.</figcaption></figure>
+<div class="box"><b>Animated video:</b> poora flow animation mein bhi bana hua hai (14 chapters, Roman Urdu captions). PC par file: <code>outputs/explainer/GEN3D_flow.html</code> (Chrome/Edge mein kholein).</div>
+
+<h2>7. Training kaise hoti hai</h2>
+<p>File: <code>scripts/train_generator.py</code>, Kaggle ke T4 GPU par.</p>
+<ol>
+<li>Ek object ki ek random render (photo) li.</li>
+<li>Us ke 2,048 labelled points (andar/bahar) aur 1,024 rangeen surface points liye.</li>
+<li>Model ne andaza lagaya; galti naapi:<br><code>Loss = BCE(andar/bahar) + λ · L1(rang)</code></li>
+<li>Backpropagation se MLPs aur DINOv2 ke aakhri 4 blocks update hue (lr 1e-4; DINOv2 ke liye 1e-5).</li>
+<li>Har 5 epochs baad validation; sab se acha IoU wala model <code>best.pt</code> mein save.</li>
+</ol>
+
+<h3>Hamare 4 trained models (fine-tuning ki zanjeer)</h3>
+<p>Har model pichhle model se shuru hua (fine-tune), is liye ye "alag alag model" nahi balke ek hi model ke behtar hote hue version hain.</p>
+<table>
+<tr><th>Version</th><th>Kis se shuru</th><th>Data</th><th>Training</th><th>Best val IoU</th><th>File</th></tr>
+<tr><td>v1 (general)</td><td>DINOv2</td><td>2,468 objects, bahut si categories</td><td>300 ep, 2.64 h</td><td class="n">0.595</td><td><code>best_v1.pt</code></td></tr>
+<tr><td>v1-chair</td><td>v1</td><td>459 chair/stool/bench</td><td>200 ep, 0.66 h</td><td class="n">0.648</td><td><code>best_v1_chair.pt</code></td></tr>
+<tr><td>v1-dining</td><td>v1-chair</td><td>181 dining chairs (ABO)</td><td>300 ep, 0.65 h</td><td class="n">0.698</td><td><code>best_v1_dining.pt</code></td></tr>
+<tr><td>v2-chair</td><td>v1-dining</td><td>5,330 ShapeNet chairs</td><td>60 ep, 2.29 h</td><td class="n">0.497*</td><td><code>best_v2_chair.pt</code></td></tr>
+</table>
+<p class="small">* v2 ka val set alag aur mushkil hai (ShapeNet ki har qism ki chairs, ONet wala uniform IoU), is liye 0.497 ka 0.698 se seedha muqabla nahi hota. Demo mein default model v1-dining hai.</p>
+
+<h2 class="pb">8. Photo se mesh kaise banta hai</h2>
+<p>File: <code>gen3d/generator/extract.py</code> (demo aur <code>generate_mesh.py</code> dono isi ko use karte hain).</p>
+<ol>
+<li><b><code>prepare_photo</code></b>: background (safed/checkerboard) hatao, object ko kaat kar beech mein rakho (frame ka ~55%), 224×224.</li>
+<li><b><code>extract_mesh</code></b>: 128×128×128 = 2,097,152 points par occupancy MLP chalao (65,536 ke chunks mein), phir marching cubes (level 0.5) se triangles. Har vertex ka rang texture MLP se.</li>
+<li><b><code>clean_mesh</code></b>: main hisse ke 5% se chhote tukde hatao, phir Taubin smoothing (3 baar) taa ke seedhiyan narm hon.</li>
+<li><b><code>photo_colours</code></b>: jo hissa photo mein nazar aata hai us par photo ka asli rang; peeche wala hissa texture MLP ke rang par rehta hai.</li>
+<li>Export: <code>.glb</code>, <code>.obj</code>, <code>.ply</code>.</li>
+</ol>
+<p>CPU par ek photo mein taqreeban 10–30 second lagte hain.</p>
+
+<h2>9. Evaluation aur nateeje</h2>
+<p>Hum ne Occupancy Networks (CVPR 2019) wala tareeqa hi apnaya: wahi ShapeNet chairs, wahi test list, wahi 100k uniform points. Test: 600 ShapeNet chairs, view 0, model v2-chair.</p>
+<table>
+<tr><th>Method (chair)</th><th class="n">IoU ↑</th><th class="n">Chamfer-L1 ↓</th><th class="n">Normal cons. ↑</th></tr>
+<tr><td>3D-R2N2</td><td class="n">0.439</td><td class="n">0.270</td><td class="n">0.663</td></tr>
+<tr><td>PSGN</td><td class="n">–</td><td class="n">0.247</td><td class="n">–</td></tr>
+<tr><td>Pixel2Mesh</td><td class="n">0.396</td><td class="n">0.265</td><td class="n">0.746</td></tr>
+<tr><td>AtlasNet</td><td class="n">–</td><td class="n">0.209</td><td class="n">0.791</td></tr>
+<tr><td>ONet</td><td class="n">0.501</td><td class="n">0.228</td><td class="n">0.823</td></tr>
+<tr><td><b>GEN3D-Gen v2-chair (hamara)</b></td><td class="n"><b>0.491</b></td><td class="n"><b>≈0.297</b></td><td class="n"><b>0.818</b></td></tr>
+</table>
+<p class="small">Baseline numbers ONet paper ke Table 1 se hain. Hamara Chamfer ONet ki unit mein badla gaya hai, is liye taqreeban (≈) hai. F-score@1% = 0.365.</p>
+<p><b>Matlab:</b> IoU aur normal consistency mein hum ONet ke qareeb hain (sirf 60 epochs aur free GPU ke saath). Chamfer mein peeche hain: hamari surface mein faltu hisse (blobs) aur patli taangon ki kami hai.</p>
+<p><b>Shakal kabhi "phooli hui" (blobby) kyun aati hai:</b> ek photo se peeche ka hissa nazar nahi aata to model ausat shakal bana deta hai; feature map sirf 16×16 hai; data aur GPU kam hain; renders aur asli photos mein farq hai.</p>
+<figure><img src="../report/figures/dining_vs_v2.png" alt="v1-dining vs v2"><figcaption>Figure 4. v1-dining aur v2-chair ka muqabla (aage aur side se). v2 ki taangein patli aur alag hain; wooden chair par v1-dining ki back zyada judi hui hai.</figcaption></figure>
+
+<h2 class="pb">10. Demo chalana</h2>
+<pre>py -3.11 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-demo.txt
+(model files outputs\checkpoints\ mein rakhein: team Google Drive se)
+python app/demo.py           → browser mein http://127.0.0.1:7860</pre>
+<p>Pehli dafa internet chahiye (DINOv2 ~90 MB download). GPU zaroori nahi.</p>
+<h3>Demo par kya kya hai</h3>
+<table>
+<tr><th style="width:28%">Cheez</th><th>Kaam</th></tr>
+<tr><td>Photo</td><td>Safed ya transparent background wali photo behtar chalti hai.</td></tr>
+<tr><td>Model</td><td>4 versions mein se chunein (v1-dining default).</td></tr>
+<tr><td>Detail (grid size)</td><td>64 tez, 128 zyada detail.</td></tr>
+<tr><td>Surface threshold</td><td>Kam karo to patle hisse bachte hain lekin blobs aa sakte hain (default 0.5).</td></tr>
+<tr><td>Clean up mesh</td><td>Chhote tukde hatana + halki smoothing.</td></tr>
+<tr><td>Photo colours</td><td>Saamne wale hisse par photo ka asli rang.</td></tr>
+<tr><td>What the model sees</td><td>224×224 wali tayyar photo jo model ko di gayi.</td></tr>
+<tr><td>Inside the model</td><td>Button dabao to Figure 3 jaisa andar ka figure banta hai (~20 s).</td></tr>
+<tr><td>Step 2 (low-poly)</td><td><b>FYP-1 mein band.</b> Wapas lane ke liye config mein <code>show_simplify: true</code> (FYP-2).</td></tr>
+</table>
+
+<h2>11. Settings file: <code>configs/default.yaml</code></h2>
+<p>Har setting yahin hai; code mein numbers hard-code nahi kiye (rubric ka "coding conventions" point). Aham hisse:</p>
+<table>
+<tr><th style="width:30%">Section</th><th>Kya control karta hai</th></tr>
+<tr><td><code>data</code></td><td>Kaun se objects, categories, filters, split (80/10/10).</td></tr>
+<tr><td><code>abo</code></td><td>Doosre dataset (ABO) ki product types.</td></tr>
+<tr><td><code>render</code></td><td>16 views, 224 px, lens 35 mm, sensor 32 mm, camera distance 2.0.</td></tr>
+<tr><td><code>occupancy</code></td><td>256³ grid, 100k points per object, near-surface sampling.</td></tr>
+<tr><td><code>generator</code></td><td>DINOv2, 8 frozen blocks, 256 features, 5 layers, marching cubes 128.</td></tr>
+<tr><td><code>train</code></td><td>batch 16, 2,048 points, lr 1e-4 / 1e-5, 200 epochs, augmentation.</td></tr>
+<tr><td><code>simplify</code></td><td>QEM / Transformer ki settings (FYP-2 ke liye tayyar).</td></tr>
+<tr><td><code>demo</code></td><td>Models ki list, resolution, threshold, <code>show_simplify: false</code>, port 7860.</td></tr>
+</table>
+
+<h2 class="pb">12. Aam sawal aur jawab</h2>
+<h3>"Model aap ka apna hai ya kisi ka bana hua?"</h3>
+<p>Occupancy decoder, texture field, data labels, training aur evaluation sab hamara kaam hai. Sirf image encoder (DINOv2) pretrained hai; us ke bhi aakhri 4 blocks hum ne apne data par train kiye. Pretrained encoder lena research mein aam hai, kyunke itni images par khud train karna humare compute mein mumkin nahi.</p>
+<h3>"Occupancy Network hi kyun? Naye methods (LRM, TripoSR, SF3D) kyun nahi?"</h3>
+<p>Wo laakhon objects aur bahut se GPUs par train hote hain. Hamare paas free Kaggle GPU hai. Occupancy method chhota, samajh mein aane wala aur khud train karne layaq hai, aur ONet ka benchmark hamein seedha muqabla karne deta hai.</p>
+<h3>"Results itne ache kyun nahi?"</h3>
+<p>Ek photo se peeche ka hissa nazar nahi aata, 16×16 feature map, kam data aur sirf 60 epochs. Phir bhi ONet chair benchmark par IoU 0.491 vs 0.501 aur normal consistency 0.818 vs 0.823 hai. v2 ka IoU aakhri epoch tak barh raha tha, yani mazeed training se behtari ki gunjaish hai.</p>
+<h3>"Itne models kyun? Kabhi ek, kabhi doosra?"</h3>
+<p>Ye ek hi model ki zanjeer hai (v1 → v1-chair → v1-dining → v2-chair), har qadam pichhle se fine-tune. v1-dining asli dining chair photos par sab se acha lagta hai; v2-chair benchmark (ShapeNet) ke liye hai.</p>
+<h3>"Agar sab abhi ho gaya to FYP-2 mein kya karenge?"</h3>
+<p>Project ki asal novelty Stage 2 hai, aur wo abhi shuru nahi hua: apna UV-aware QEM, D-QEM (edge features, labels, Transformer), asli texture maps (UV + baking), baaki furniture categories, aur poora simplification evaluation. FYP-1 mein sirf Stage 1 (photo → 3D) hai.</p>
+<h3>"Texture to abhi bhi aa raha hai?"</h3>
+<p>Abhi sirf <b>vertex colours</b> hain (har kone ka ek rang). Asli texture map (UV unwrap + image baking) FYP-2 mein hai, aur usi texture ko bachate hue mesh halka karna D-QEM ka kaam hai.</p>
+<h3>"Data kahan se aaya, kitna tha?"</h3>
+<p>Objaverse-LVIS (7,467 saaf objects, 1,028 categories), ABO (Amazon ke asli products, dining chairs), ShapeNet chairs (ONet wala set, 5,330 train). Labels aur renders hum ne khud banaye.</p>
+
+<h2>13. Jo masle aaye aur unka hal (kuch misaalein)</h2>
+<table>
+<tr><th>Masla</th><th>Hal</th></tr>
+<tr><td>Training ke liye bahut compute chahiye</td><td>Chhota model + pretrained DINOv2; Kaggle GPU + Kaggle API se automation</td></tr>
+<tr><td>Hamari 4 categories ke objects kam</td><td>Class-agnostic training: 1,000+ categories</td></tr>
+<tr><td>Download 81 GB</td><td>Non-demo objects ke liye 10 MB limit → 28 GB</td></tr>
+<tr><td><code>mesh2sdf</code> Windows par nahi chalta</td><td>Apna occupancy algorithm (KD-tree + voxel + flood fill)</td></tr>
+<tr><td>Meshes band (watertight) nahi</td><td>Flood fill se "baahar" dhoondna, baqi andar</td></tr>
+<tr><td>Ek object 34 s</td><td>Search radius limit → 3 s</td></tr>
+<tr><td>Objaverse mein chairs kam</td><td>ABO aur ShapeNet datasets jode</td></tr>
+<tr><td>ShapeNet ka 73 GB zip</td><td>Sirf chair wala hissa (11.4 GB) byte-range se download</td></tr>
+</table>
+<p class="small">Poori list: <code>docs/technical_issues_log.md</code>.</p>
+
+<div class="box"><b>Team ke liye baaqi kaam (FYP-1):</b> slides; SRS + diagrams (use case, activity/DFD, component, sequence, data schema, test plan, wireframes); poster ka results hissa; <code>docs/meetings.md</code> mein supervisor meetings ka record.</div>
+
+</body>
+</html>

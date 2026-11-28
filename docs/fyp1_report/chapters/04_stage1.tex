@@ -1,0 +1,127 @@
+\chapter{Stage 1: Image-to-3D Generation}
+\label{ch:stage1}
+
+Stage~1 was carried out in seven phases. For each phase we give its objective, the work done and the outcome. Numbers in this chapter are taken from our logs; the main results are collected in Chapter~\ref{ch:results}.
+
+\section{Phase 1: Planning and Literature Review}
+\textbf{Objective.} Choose a method that can be trained with free compute and a dataset that is large enough.
+
+\textbf{Work done.} We reviewed single-image reconstruction (Chapter~\ref{ch:lit}) and mapped the FYP-1 evaluation rubric to deliverables. Large reconstruction models were ruled out because they need hundreds of GPU-days. We chose an occupancy network with pixel-aligned features, a pretrained DINOv2 encoder and a texture field, and decided to train \emph{class-agnostically}: the model never receives a category label and learns general 3D structure from many categories.
+
+\textbf{Outcome.} A fixed architecture, a dataset plan, and a project plan with a fourteen-week roadmap.
+
+\section{Phase 2: Dataset Construction}
+\textbf{Objective.} Collect thousands of textured 3D models with clean geometry.
+
+\textbf{Work done.} Objaverse~\cite{deitke2023objaverse} was restricted to its LVIS-annotated subset of 46{,}207 objects. Only 1{,}283 belong to our four demo categories (chair, table, cup, cupboard), too few to train a generator, so the selection has three groups: every demo object; furniture, household items, toys and vehicles with five times the weight; and all remaining categories taken round-robin for variety. Forty whole categories were held out as an \emph{unseen} test set. Filters removed trivial or very heavy meshes, animated models, scenes and unsuitable categories (people, plants, clothing). A size cap for non-demo objects cut the download from 81\,GB to 28\,GB. Every downloaded file was opened and checked for loading errors, texture, degenerate shape and ground plates.
+
+\textbf{Outcome.} 8{,}000 selected objects, of which 7{,}467 from 1{,}028 categories were clean after all checks (Table~\ref{tab:funnel}).
+
+\section{Phase 3: Inside/Outside Labels and Rendering}
+\textbf{Objective.} For each object, create the training targets (which 3D points are inside, and the surface colour) and the input images.
+
+\textbf{Work done.} Training an occupancy network needs to know whether a point lies inside the object, but Objaverse meshes are rarely watertight (a chair seat is often a single open surface), and the usual conversion tool did not build on our Windows machines. We therefore wrote our own labelling method (Algorithm~\ref{alg:occ}). Every object is first centred and scaled into $[-0.5,0.5]^3$.
+
+\begin{algorithm}[H]
+\caption{Occupancy labelling by flood fill (our method)}
+\label{alg:occ}
+\begin{algorithmic}[1]
+\Require normalised mesh $M$, grid resolution $R=256$, skin $\ell = 0.9$ voxel
+\State $S \gets$ 2{,}000{,}000 points sampled on the surface of $M$; build a KD-tree on $S$
+\State $W \gets$ voxels whose centre lies within $\ell$ of $S$ \Comment{walls without gaps}
+\State $E \gets$ flood fill of non-wall voxels from the grid border \Comment{exterior}
+\For{each query point $p$}
+  \If{distance$(p, S) < \ell$} inside$(p) \gets$ true
+  \Else\ inside$(p) \gets$ (voxel$(p) \notin E$)
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+Per object we store 100{,}000 labelled points (70\% near the surface, 30\% uniform in the box) and 50{,}000 coloured surface points (Figure~\ref{fig:preprocess}). Input images were rendered with Blender in headless mode: 16 random views per object at $224\times224$ pixels, with the camera matrices saved. Projecting the stored surface points with these cameras falls 100\% on the rendered object, which confirms that images and labels are aligned. All heavy steps ran as resumable Kaggle notebooks controlled through the Kaggle API.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{preprocess_check.png}
+\caption{Output of our labelling for several objects: coloured surface points, points labelled inside, and the watertight surface.}
+\label{fig:preprocess}
+\end{figure}
+
+\textbf{Outcome.} Labels for all 7{,}467 objects (about 3\,s per object after optimisation) and renders for 3{,}118 objects (all demo and related objects) in 12 GPU hours.
+
+\section{Phase 4: Generator Design and Implementation}
+\textbf{Objective.} Implement GEN3D-Gen (Figure~\ref{fig:gen}).
+
+\textbf{Work done.} For a photo and any 3D point $p$ the model answers two questions: is $p$ inside the object, and what is its colour?
+\begin{itemize}
+  \item \textbf{Encoder.} DINOv2 ViT-S/14 splits the $224\times224$ photo into $16\times16$ patches of $14\times14$ pixels. Its output gives a \emph{global feature} (from the CLS token) and a $16\times16$ \emph{feature map}, both projected to 256 channels. The first 8 of the 12 Transformer blocks are frozen; the last 4 are fine-tuned.
+  \item \textbf{Pixel-aligned feature.} $p=(x,y,z)$ is projected into the photo with the pinhole model, $u = f_x x/(-z) + c_x$, $v = c_y - f_y y/(-z)$ ($f_x=f_y=245$\,px), and the feature map is sampled bilinearly at $(u,v)$.
+  \item \textbf{Point feature.} A positional encoding of $p$ (39 values: $p$ and $\sin/\cos$ at 6 frequencies), the global feature (256) and the local feature (256) are concatenated into 551 values.
+  \item \textbf{Two decoders.} An occupancy MLP and a texture MLP, each with an input layer, 5 residual blocks of width 256 and an output layer, give an inside logit and an RGB colour.
+\end{itemize}
+Targets are expressed in the camera's frame (\emph{view-centric}), so the arbitrary orientation of Objaverse models does not matter. The model has 23.4\,M parameters, of which 9.0\,M are trained. The training loss is
+\begin{equation}
+\mathcal{L} = \mathrm{BCE}\big(\hat{o}(p), o(p)\big) + \lambda\,\big\lVert \hat{c}(s) - c(s) \big\rVert_1 ,
+\end{equation}
+with 2{,}048 occupancy points $p$ and 1{,}024 surface points $s$ per image, batch size 16, AdamW, learning rate $10^{-4}$ ($10^{-5}$ for the encoder) and mixed precision.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm,
+  b/.style={draw, align=center, font=\footnotesize, minimum height=10mm, text width=17mm},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  \node[b] (img) {Photo\\$224\times224$};
+  \node[b, right=of img] (enc) {DINOv2\\ViT-S/14};
+  \node[b, above right=2mm and 5mm of enc] (g) {Global\\feature 256};
+  \node[b, below right=2mm and 5mm of enc] (f) {Feature map\\$16{\times}16{\times}256$};
+  \node[b, below=4mm of f] (pt) {3D point $p$\\+ pos.\ enc.\ 39};
+  \node[b, right=34mm of enc] (cat) {Concatenate\\551};
+  \node[b, above right=2mm and 5mm of cat] (occ) {Occupancy\\MLP};
+  \node[b, below right=2mm and 5mm of cat] (tex) {Texture\\MLP};
+  \node[b, right=of occ] (o) {inside\\probability};
+  \node[b, right=of tex] (c) {RGB\\colour};
+  \draw[arr] (img) -- (enc); \draw[arr] (enc) -- (g); \draw[arr] (enc) -- (f);
+  \draw[arr] (g) -- (cat); \draw[arr] (f) -- node[right, font=\scriptsize, pos=0.3]{sample at $(u,v)$} (cat);
+  \draw[arr] (pt) -| (cat);
+  \draw[arr] (cat) -- (occ); \draw[arr] (cat) -- (tex); \draw[arr] (occ) -- (o); \draw[arr] (tex) -- (c);
+\end{tikzpicture}
+\caption{Architecture of GEN3D-Gen. The encoder runs once per photo; the two MLPs run for every 3D point.}
+\label{fig:gen}
+\end{figure}
+
+\textbf{Mesh extraction.} At inference the occupancy MLP is evaluated on a $128^3$ grid (2{,}097{,}152 points, in chunks of 65{,}536), marching cubes extracts the surface at probability 0.5, pieces smaller than 5\% of the main part are removed, and three passes of Taubin smoothing remove the voxel staircase. Vertices are coloured by the texture MLP; vertices visible in the photo take the photo's colour.
+
+\textbf{Outcome.} A working generator, verified by a sanity check in which it memorised four objects (validation IoU from 0 to 0.67 in 700 steps).
+
+\section{Phase 5: Training and Fine-Tuning}
+\textbf{Objective.} Train the generator and specialise it on chairs.
+
+\textbf{Work done.} Training was done on one Kaggle T4 GPU. Each version starts from the previous one (fine-tuning), as summarised in Table~\ref{tab:versions}.
+\begin{itemize}
+  \item \textbf{v1 (general).} 2{,}468 training objects from many categories, 300 epochs. Validation IoU peaked at epoch 145 and the model then started to overfit (Figure~\ref{fig:curves}).
+  \item \textbf{v1-chair.} Fine-tuned on 459 chairs, stools and benches with weight decay and colour augmentation; no overfitting.
+  \item \textbf{v1-dining.} Objaverse contains only about 520 usable chairs, so we added a second dataset, Amazon Berkeley Objects (ABO)~\cite{collins2022abo}: real product models with textures. 236 dining chairs were processed with the same pipeline (24 views each) and v1-chair was fine-tuned on them.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{train_v1_curves.png}
+\caption{Training curves of GEN3D-Gen v1: loss, occupancy IoU and colour error for training and validation.}
+\label{fig:curves}
+\end{figure}
+
+\textbf{Outcome.} Chair validation IoU rose from 0.595 (v1) to 0.648 (v1-chair) and 0.698 (v1-dining). On a real photograph of a wooden chair, v1-dining gives a chair with seat, back and legs in the right places and the correct wood colour.
+
+\section{Phase 6: Benchmark on ShapeNet (Occupancy Networks Protocol)}
+\textbf{Objective.} Compare our generator with published methods on the same data and metrics.
+
+\textbf{Work done.} We adopted the setup of Occupancy Networks exactly: the same ShapeNet~\cite{chang2015shapenet} chairs (6{,}778), the same train/validation/test lists, the same 100{,}000 inside/outside points per object and the same renders. Only the chair part (11.4\,GB) of the 73\,GB ONet archive was downloaded, by reading the archive's table of contents and requesting one byte range. A converter maps the ONet cameras into our convention. v2-chair was fine-tuned from v1-dining for 60 epochs (2.3\,h) on 5{,}330 training chairs (ShapeNet plus our Objaverse and ABO chairs). We implemented the ONet metrics: volumetric IoU, Chamfer-L1, normal consistency and F-score at 1\%.
+
+\textbf{Outcome.} Results within 0.01 IoU of Occupancy Networks (Section~\ref{sec:bench}).
+
+\section{Phase 7: Web Demo}
+\textbf{Objective.} Let a user turn a photograph into a 3D model without any setup.
+
+\textbf{Work done.} A Gradio web application runs locally on an ordinary CPU. The user uploads a photo, chooses one of the trained models, the grid resolution (64, 96 or 128) and the surface threshold, and clicks \emph{Generate 3D}. The demo shows the $224\times224$ image the model sees, the coloured mesh in a rotatable 3D viewer with triangle and vertex counts, and offers the mesh as .glb, .obj and .ply. A second panel shows the internal steps of the model for the uploaded photo (Figure~\ref{fig:inside}). All options are read from one configuration file. The simplification panel is prepared but switched off until Stage~2 is complete.
+
+\textbf{Outcome.} One photograph is turned into a coloured mesh in 10--30 seconds on a CPU.

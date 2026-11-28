@@ -1,0 +1,35 @@
+\chapter{Review of Literature}
+\label{ch:lit}
+
+This chapter reviews the three areas GEN3D builds on: single-image 3D reconstruction, colour prediction, and mesh simplification.
+
+\section{Single-Image 3D Reconstruction}
+Early learning methods predicted voxel grids (3D-R2N2), point sets (PSGN) or deformed template meshes (Pixel2Mesh, AtlasNet); each of these representations limits either the resolution or the topology of the shape. Occupancy Networks (ONet) instead represent the shape as a continuous function that a neural network evaluates at any 3D point: is this point inside the object or not? A mesh of any resolution is then extracted with marching cubes~\cite{lorensen1987marching}. ONet also defined a benchmark on ShapeNet in which all of the earlier methods above are compared; we use the same benchmark in Chapter~\ref{ch:results}. PIFu~\cite{saito2019pifu} showed that projecting each 3D point into the image and reading the local image feature there (\emph{pixel-aligned features}) recovers much finer detail than a single global image code. GEN3D-Gen combines the ONet decoder with pixel-aligned features.
+
+\section{Image Encoders}
+Vision Transformers split an image into patches and let every patch attend to every other one. DINOv2~\cite{oquab2023dinov2} is a Vision Transformer trained without labels on 142 million images. Its patch features separate object parts well and transfer to new tasks with little data, which is why we use it as our encoder.
+
+\section{Colour Prediction}
+Texture Fields~\cite{oechsle2019texturefields} predict the colour of any surface point with a network conditioned on the image, in the same way as occupancy networks predict shape. We use the same idea for our colour branch, and additionally project the input photo onto the visible side of the mesh.
+
+\section{Mesh Simplification}
+Quadric Error Metric (QEM) simplification assigns each vertex a quadric that measures the squared distance to its original planes and collapses the cheapest edge first. Later extensions add colour and texture coordinates to the quadric, but the weighting between geometry and texture is fixed by hand.
+
+\section{Summary and Research Gap}
+\begin{table}[H]
+\centering
+\caption{Related approaches compared with GEN3D.}
+\label{tab:related}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Approach & Image input & Coloured output & Low-poly & Texture-aware \\
+\midrule
+3D-R2N2, Pixel2Mesh, AtlasNet & \checkmark & -- & -- & -- \\
+ONet, PIFu & \checkmark & -- & -- & -- \\
+QEM with colour/UV & -- & keeps UVs & \checkmark & hand-made weights \\
+\textbf{GEN3D (ours)} & \checkmark & \checkmark & \checkmark & learned \\
+\bottomrule
+\end{tabular}
+\end{table}
+Image-to-3D methods output heavy meshes, and simplification methods either ignore texture or rely on a fixed, hand-designed metric. None of the approaches in Table~\ref{tab:related} learns from data how much each edge collapse damages the texture, and none joins this to an image-to-3D generator. GEN3D fills this gap: Stage~1 provides the generator, and Stage~2 (D-QEM) the learned, texture-aware simplification.

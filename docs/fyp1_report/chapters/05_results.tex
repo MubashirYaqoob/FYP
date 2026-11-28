@@ -1,0 +1,94 @@
+\chapter{Results}
+\label{ch:results}
+
+This chapter collects the results achieved in FYP-1: the dataset, the trained models, the benchmark comparison and qualitative results.
+
+\section{Dataset}
+\begin{table}[H]
+\centering
+\caption{Objaverse-LVIS dataset funnel.}
+\label{tab:funnel}
+\small
+\begin{tabular}{lr}
+\toprule
+Stage & Objects \\
+\midrule
+Objaverse-LVIS objects considered & 46{,}207 \\
+Passed metadata filters & 25{,}441 \\
+Selected (class-agnostic, three groups) & 8{,}000 \\
+Passed mesh checks & 7{,}630 \\
+\textbf{Clean after labelling} & \textbf{7{,}467} (1{,}028 categories) \\
+\midrule
+Split: train / val / test / unseen categories & 5{,}833 / 715 / 702 / 217 \\
+Added later: ABO dining chairs (rendered, 24 views) & 235 \\
+Added later: ShapeNet chairs (ONet data) & 6{,}778 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Trained Models}
+\begin{table}[H]
+\centering
+\caption{The four versions of GEN3D-Gen. Each one is fine-tuned from the row above. Validation sets differ between rows, so IoU values are comparable only within a row. All training on one Kaggle T4 GPU.}
+\label{tab:versions}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Version & Training data & Epochs & Time & Best val.\ IoU \\
+\midrule
+v1 (general) & 2{,}468 objects, many categories & 300 & 2.64\,h & 0.595 \\
+v1-chair & 459 chairs, stools, benches & 200 & 0.66\,h & 0.648 \\
+v1-dining & 181 ABO dining chairs & 300 & 0.65\,h & 0.698 \\
+v2-chair & 5{,}330 chairs (ShapeNet + ours) & 60 & 2.29\,h & 0.497$^{*}$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize $^{*}$ ShapeNet validation set with volumetric IoU on uniform points (ONet protocol); harder than the sets above. The curve was still rising at epoch 60.}
+\end{table}
+
+\section{Benchmark Comparison}
+\label{sec:bench}
+Table~\ref{tab:onet} compares v2-chair with the methods reported in Table~1 of Occupancy Networks on the ShapeNet chair category. We evaluated the first 600 of the 1{,}355 test chairs, one fixed view each.
+
+\begin{table}[H]
+\centering
+\caption{Single-image reconstruction of ShapeNet chairs. Baseline numbers are copied from~\cite{mescheder2019onet}. Our Chamfer-L1 (0.0297 in units of the largest bounding-box edge) is converted to ONet's unit and is therefore approximate.}
+\label{tab:onet}
+\small
+\begin{tabular}{lccc}
+\toprule
+Method & IoU $\uparrow$ & Chamfer-L1 $\downarrow$ & Normal consistency $\uparrow$ \\
+\midrule
+3D-R2N2 & 0.439 & 0.270 & 0.663 \\
+PSGN & -- & 0.247 & -- \\
+Pixel2Mesh & 0.396 & 0.265 & 0.746 \\
+AtlasNet & -- & \textbf{0.209} & 0.791 \\
+ONet & \textbf{0.501} & 0.228 & \textbf{0.823} \\
+\midrule
+GEN3D-Gen v2-chair (ours) & 0.491 & $\approx$0.297 & 0.818 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In IoU and normal consistency our model is within 0.01 of Occupancy Networks and clearly ahead of 3D-R2N2 and Pixel2Mesh, after only 2.3 hours of training on a free GPU. Its Chamfer distance is worse, which means the surface has stray material away from the true shape (blobs on hidden sides). Our F-score at 1\% is 0.365. The per-object IoU varies widely (middle half between 0.35 and 0.65; maximum 0.89): simple four-legged chairs are reconstructed well, unusual designs poorly.
+
+\section{Qualitative Results}
+Figure~\ref{fig:qual} compares the two chair models on a real photograph and two rendered chairs. v2-chair gives thinner, separated legs; v1-dining gives a more connected back on the real wooden chair, so the demo offers both. Figure~\ref{fig:inside} shows the internal steps of the generator for one photo: the DINOv2 features already separate the back, seat and legs, while the side slice of the occupancy shows the model unsure about the depth of the back. This single-view depth ambiguity, not recognition of the chair, is the main source of error.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{dining_vs_v2.png}
+\caption{v1-dining and v2-chair on three photographs, front and side views.}
+\label{fig:qual}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{pipeline_inside.png}
+\caption{Inside GEN3D-Gen for one photo: input, encoder features, projected points, occupancy slices (front and side), inside points with predicted colours, final mesh.}
+\label{fig:inside}
+\end{figure}
+
+\section{Discussion}
+The results confirm that a compact occupancy network with a strong pretrained encoder can approach a well-known published model with a fraction of the compute. The main weaknesses are blobs on the hidden side of the object and missing thin parts. Their causes are the ambiguity of a single view, the coarse $16\times16$ feature grid, the limited data and training time, and the gap between clean renders and real photographs. Longer training (the validation curve had not flattened), more chair data and higher-resolution features are the most direct improvements.

@@ -1,0 +1,15 @@
+# Minimal packages to run the demo (app/demo.py) on a normal PC, CPU is fine.
+# Python 3.10 - 3.12. Tested with Python 3.11 on Windows 11.
+torch>=2.3
+torchvision>=0.18
+timm>=1.0
+numpy<2.3
+scipy
+pandas
+trimesh>=4.4
+pymeshlab>=2023.12
+scikit-image
+matplotlib
+pillow
+pyyaml
+gradio>=5.0

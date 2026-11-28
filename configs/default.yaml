@@ -121,6 +121,7 @@ simplify:
 demo:
   models:                      # name shown in the demo -> checkpoint
     "GEN3D-Gen v1-dining (dining chairs)": outputs/checkpoints/best_v1_dining.pt
+    "GEN3D-Gen v2-chair (ShapeNet benchmark, all chair types)": outputs/checkpoints/best_v2_chair.pt
     "GEN3D-Gen v1-chair (chairs, stools, benches)": outputs/checkpoints/best_v1_chair.pt
     "GEN3D-Gen v1 (general, all categories)": outputs/checkpoints/best_v1.pt
   out_dir: outputs/demo
@@ -129,6 +130,7 @@ demo:
   default_resolution: 128
   default_level: 0.5           # inside-probability threshold for the surface
   default_keep: 25             # % of faces kept by the simplifier slider
+  show_simplify: false         # FYP-1: Step 2 (low-poly) hidden; simplification (QEM, D-QEM) is FYP-2 -> set true then
   min_part: 0.05               # clean-up: drop floating pieces smaller than 5% of the main piece
   smooth_iters: 3              # clean-up: light Taubin smoothing (more = rounder, fewer = sharper)
   photo_res: 640               # photo colours: resolution of the photo projected onto the mesh

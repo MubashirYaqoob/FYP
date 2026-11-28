@@ -1,0 +1,38 @@
+\chapter{Challenges Faced and Their Solutions}
+\label{ch:challenges}
+
+Table~\ref{tab:challenges} lists the main technical problems met during FYP-1, grouped by phase, with their cause and how we solved them. A complete log is kept in the project repository.
+
+\begin{table}[H]
+\centering
+\caption{Technical problems and their resolution.}
+\label{tab:challenges}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{17mm}XX}
+\toprule
+Phase & Problem & Solution \\
+\midrule
+Planning & Training a large image-to-3D model needs far more compute than available & Compact occupancy network with a pretrained encoder; training on free Kaggle GPUs \\
+Dataset & Only 1{,}283 objects in the four target categories & Class-agnostic training on 1{,}028 categories \\
+Dataset & 81\,GB download & 10\,MB cap for non-demo objects (224-pixel renders do not need 4K textures): 28\,GB \\
+Dataset & Real chairs and tables removed by the name filter & Removed ``office'', ``kitchen'' and ``house'' from the blacklist \\
+Dataset & Download library wrote files to the wrong folder on Windows & Own thread-based downloader \\
+Labels & Watertight conversion tool does not build on Windows; meshes are not watertight & Own labelling method: KD-tree, voxel walls and flood fill (Algorithm~\ref{alg:occ}) \\
+Labels & Shapes inflated by 2.6\% & Exact distances and a $256^3$ grid: 0.4\% \\
+Labels & 34\,s per object & Bounded nearest-neighbour search: 3\,s per object \\
+Compute & No local GPU; Colab cannot be automated & Kaggle notebooks controlled through the Kaggle API; chunked and resumable \\
+Compute & Kaggle output too large to download & Keep data on Kaggle and chain notebooks \\
+Rendering & One crashing Blender process failed a whole batch (82 objects) & Worker restarts and skips only the crashing object \\
+Rendering & Out-of-memory crash on very large models & Retry with fewer workers; skip empty chunks \\
+Training & v1 overfitted after about 150 epochs & Weight decay 0.05 and colour augmentation in all later versions \\
+Training & Too few chairs in Objaverse & Added ABO and ShapeNet chairs \\
+Benchmark & ONet archive is 73\,GB & Downloaded only the chair byte range (11.4\,GB) \\
+Benchmark & Different camera conventions in ONet data & Converter verified by projecting points onto the renders \\
+Demo & Photos with a printed checkerboard ``transparent'' background & Background mask for light, colourless pixels with small-blob clean-up \\
+Demo & Mesh colours flat and blurry & Project the photo onto the visible side of the mesh \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two lessons stand out. First, writing our own core algorithms (labelling, downloading, evaluation) was often faster than fighting a library on our platform, and it gave us full control. Second, adding focused data (ABO, ShapeNet chairs) improved the chair results more than longer training on general data.

@@ -1,0 +1,115 @@
+\chapter{System Analysis and Design}
+\label{ch:design}
+
+This chapter lists the requirements of GEN3D and describes its design: the use cases, the components and how data flows between them.
+
+\section{Requirements}
+\begin{table}[H]
+\centering
+\caption{Functional (FR) and non-functional (NFR) requirements. The last column shows the part in which each one is delivered.}
+\label{tab:req}
+\small
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+ID & Requirement & Part \\
+\midrule
+FR1 & The user uploads a photograph of an object (plain or transparent background). & FYP-1 \\
+FR2 & The system removes the background, crops and resizes the photo to $224\times224$. & FYP-1 \\
+FR3 & The system generates a coloured 3D mesh with the user's chosen model and detail level. & FYP-1 \\
+FR4 & The user rotates the mesh in the browser and downloads it as .glb, .obj or .ply. & FYP-1 \\
+FR5 & The system shows the internal steps of the generator for the uploaded photo. & FYP-1 \\
+FR6 & The user chooses a target polygon percentage and receives a simplified mesh. & FYP-2 \\
+FR7 & The system compares original, QEM and D-QEM meshes side by side with metrics. & FYP-2 \\
+\midrule
+NFR1 & One photo is processed in under 60\,s on an ordinary CPU (no GPU required). & FYP-1 \\
+NFR2 & All settings live in one configuration file; no values are hard-coded. & FYP-1 \\
+NFR3 & Every data and training step is resumable and reproducible on Kaggle. & FYP-1 \\
+NFR4 & Results are measured with a published protocol so they can be compared. & FYP-1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Use Case Diagram}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  uc/.style={draw, ellipse, align=center, font=\footnotesize, minimum width=34mm, minimum height=9mm, fill=blue!8},
+  ucf/.style={uc, dashed, fill=white},
+  actor/.pic={\draw (0,0.55) circle (0.15); \draw (0,0.4) -- (0,0) (-0.25,0.28) -- (0.25,0.28) (0,0) -- (-0.2,-0.3) (0,0) -- (0.2,-0.3);}]
+  \node[draw, fill=red!5, minimum width=96mm, minimum height=70mm] (sys) at (0,0) {};
+  \node[font=\footnotesize] at (0,3.2) {GEN3D system};
+  \node[uc]  (u1) at (-2.3, 2.5) {Upload photo};
+  \node[uc]  (u2) at (-2.3, 1.5) {Generate 3D mesh};
+  \node[uc]  (u3) at (-2.3, 0.5) {View and rotate mesh};
+  \node[uc]  (u4) at (-2.3,-0.5) {Download mesh};
+  \node[ucf] (u7) at (-2.3,-1.6) {Simplify to low-poly\\(FYP-2)};
+  \node[ucf] (u8) at (-2.3,-2.8) {Compare QEM / D-QEM\\(FYP-2)};
+  \node[uc]  (u5) at ( 2.4, 1.5) {Choose model\\and detail};
+  \node[uc]  (u6) at ( 2.4,-0.5) {See inside the model};
+  \pic at (-6.6,0) {actor}; \node[font=\footnotesize] at (-6.6,-0.6) {User};
+  \pic at (6.6,0) {actor};  \node[font=\footnotesize] at (6.6,-0.6) {Developer};
+  \foreach \u in {u1,u2,u3,u4,u7,u8} \draw (-6.3,0.1) -- (\u.west);
+  \draw[dashed,-{Stealth}] (u2.east) -- node[above,font=\scriptsize]{$\ll$include$\gg$} (u5.west);
+  \draw (6.3,0.1) -- (u6.east);
+  \draw (-6.3,0.1) -- (u6.west);
+\end{tikzpicture}
+\caption{Use cases of GEN3D. Dashed use cases belong to FYP-2.}
+\label{fig:usecase}
+\end{figure}
+
+\section{System Architecture}
+The system has an offline part, which builds data and trains models, and an online part, the demo (Figure~\ref{fig:arch}). The two parts share the Python package \texttt{gen3d} and the configuration file \texttt{configs/default.yaml}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm,
+  b/.style={draw, align=center, font=\footnotesize, minimum height=10mm, text width=23mm, fill=white},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  lane/.style={draw=gray, fill=gray!8, inner sep=3mm},
+  lab/.style={font=\footnotesize\bfseries, anchor=south west}]
+  \node[b] (a1) {Select objects\\(Objaverse, ABO,\\ShapeNet)};
+  \node[b, right=of a1] (a2) {Download\\and check};
+  \node[b, right=of a2] (a3) {Occupancy labels\\and colours};
+  \node[b, right=of a3] (a4) {Blender\\renders};
+  \node[b, below=16mm of a4] (b4) {Train generator\\(Kaggle GPU)};
+  \node[b, left=of b4] (b3) {Evaluate\\(ONet protocol)};
+  \node[b, below=44mm of a1, text width=18mm] (c1) {Photo upload\\(Gradio)};
+  \node[b, right=4mm of c1, text width=18mm] (c2) {Prepare photo\\$224\times224$};
+  \node[b, right=4mm of c2, text width=18mm] (c3) {GEN3D-Gen\\inference};
+  \node[b, right=4mm of c3, text width=20mm] (c4) {Marching cubes,\\clean-up, colours};
+  \node[b, right=4mm of c4, text width=18mm] (c5) {3D viewer,\\download};
+  \begin{scope}[on background layer]
+    \node[lane, fit=(a1)(a4)(b4)(b3)] (off) {};
+    \node[lane, fit=(c1)(c5)] (on) {};
+  \end{scope}
+  \node[lab] at (off.north west) {Offline: data and training};
+  \node[lab] at (on.north west) {Online: demo};
+  \foreach \x/\y in {a1/a2,a2/a3,a3/a4,a4/b4,b4/b3,c1/c2,c2/c3,c3/c4,c4/c5} \draw[arr] (\x) -- (\y);
+  \draw[arr, dashed] (b4.south) -- ++(0,-6mm) -| node[pos=0.25, below, font=\scriptsize]{trained checkpoint (.pt)} (c3.north);
+\end{tikzpicture}
+\caption{Component diagram: the offline pipeline produces a trained checkpoint, which the online demo uses.}
+\label{fig:arch}
+\end{figure}
+
+\section{Data Design}
+Each object is stored under its unique identifier in one folder. \texttt{data.npz} holds 100{,}000 query points with inside/outside labels and 50{,}000 surface points with normals and colours; \texttt{norm.json} holds the normalisation (centre and scale); a zip file holds the rendered views and \texttt{cameras.json} with the camera matrices. Object-level information (category, split, check status, flags) is kept in CSV tables (\texttt{candidates}, \texttt{checked}, \texttt{preprocessed}) keyed by the same identifier, so every step can be resumed by skipping objects already present.
+
+\section{Tools and Technologies}
+\begin{table}[H]
+\centering
+\caption{Tools used in FYP-1.}
+\label{tab:tools}
+\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Purpose & Tool \\
+\midrule
+Language and deep learning & Python 3.11, PyTorch, timm (DINOv2 weights) \\
+Geometry & trimesh, SciPy KD-tree, scikit-image (marching cubes), PyMeshLab (baseline only) \\
+Rendering & Blender 4.2 in headless mode \\
+Compute & Kaggle notebooks (T4 GPU) controlled through the Kaggle API \\
+Demo & Gradio web interface \\
+Version control and documents & Git/GitHub, \LaTeX{} \\
+\bottomrule
+\end{tabularx}
+\end{table}

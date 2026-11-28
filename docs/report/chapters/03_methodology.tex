@@ -127,8 +127,8 @@ where $o(p)$ is the occupancy label of point $p$ and $c(s)$ the colour of surfac
 The decoder is queried on a $128^3$ grid; marching cubes~\cite{lorensen1987marching} extracts the surface and the texture field colours its vertices. UV unwrapping with xatlas~\cite{xatlas} and texture baking are planned.
 
 \section{Texture-Aware Simplification}
-\subsection{QEM with UV and Seam Locking}
+\subsection{QEM with UV and Seam Locking (planned, FYP-2)}
 Following~\cite{garland1997qem,garland1998color}, each vertex keeps a quadric over position and UV coordinates. Edges are collapsed cheapest first using a min-heap; edges on UV seams are locked or heavily penalised so that the texture does not tear.
 
-\subsection{D-QEM (planned)}
+\subsection{D-QEM (planned, FYP-2)}
 For each edge we compute features: length, sharpness, dihedral angle, boundary flag, QEM error, UV seam flag, UV stretch, colour variance, valence and curvature. A small MLP turns them into tokens, and a Transformer encoder~\cite{vaswani2017attention} over patches of 256--512 neighbouring edges predicts an extra cost. The training label is the measured damage of collapsing that edge alone (geometric plus texture error) minus its QEM cost, so the network learns only what QEM misses. Setting $\lambda=0$ recovers plain QEM, which makes ablation straightforward.

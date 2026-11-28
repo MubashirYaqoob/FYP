@@ -34,13 +34,14 @@ GEN3D is a two-stage pipeline:
   \item Curate and preprocess a large, clean training dataset (done: 7{,}467 objects, 1{,}028 categories).
   \item Render calibrated multi-view images of every object (3{,}118 objects done, remainder scheduled).
   \item Implement and train the generator (implemented and verified; first full training run in progress).
-  \item Implement the texture-aware QEM.
-  \item Build a Gradio demo of the full pipeline.
+  \item Build a Gradio demo of Stage 1 (photo to textured 3D mesh).
   \item Produce design documents and this report.
 \end{enumerate}
 \subsection{FYP-2 (60\%)}
 \begin{enumerate}[leftmargin=*]
-  \item Train the D-QEM Transformer at full scale and evaluate it against QEM baselines.
+  \item Implement the texture-aware (UV-aware, seam-locked) QEM.
+  \item Build the D-QEM edge features and labels, train the Transformer and evaluate it against QEM baselines.
+  \item Add Stage 2 (low-poly) to the demo.
   \item Add UV unwrapping and texture baking to generated meshes.
   \item Run full evaluation and ablation studies; finalise the demo and thesis.
 \end{enumerate}

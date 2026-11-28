@@ -149,7 +149,31 @@ To understand where the errors come from, every intermediate result was visualis
 \end{figure}
 
 \section{Following the Occupancy Networks Protocol (GEN3D-Gen v2-chair)}
-To compare directly with published work we adopted the data and evaluation protocol of Occupancy Networks~\cite{mescheder2019onet}: the same ShapeNet~\cite{chang2015shapenet} chair objects (6{,}778), the same train/validation/test lists, the same 100k inside/outside points per object and the same 24 renders per object~\cite{choy2016r2n2}. Only the chair byte range (11.4\,GB) of the 73\,GB ONet archive is downloaded; a converter maps the ONet cameras into our convention (verified by projecting the point clouds onto the renders; both datasets turn out to use the same 245-pixel focal length at 224\,px). ShapeNet provides shape but no reliable colour, so this stage trains the shape only and keeps the texture field of v1-dining. Evaluation follows ONet: volumetric IoU on the uniform query points, Chamfer-L1, normal consistency, and F-score at 1\,\%. \todo{v2-chair results table vs ONet Table 1}
+To compare directly with published work we adopted the data and evaluation protocol of Occupancy Networks~\cite{mescheder2019onet}: the same ShapeNet~\cite{chang2015shapenet} chair objects (6{,}778), the same train/validation/test lists, the same 100k inside/outside points per object and the same 24 renders per object~\cite{choy2016r2n2}. Only the chair byte range (11.4\,GB) of the 73\,GB ONet archive is downloaded; a converter maps the ONet cameras into our convention (verified by projecting the point clouds onto the renders; both datasets turn out to use the same 245-pixel focal length at 224\,px). ShapeNet provides shape but no reliable colour, so this stage trains the shape only and keeps the texture field of v1-dining. Evaluation follows ONet: volumetric IoU on the uniform query points, Chamfer-L1, normal consistency, and F-score at 1\,\%.
+
+\paragraph{v2-chair results.} v2-chair was fine-tuned from v1-dining for 60 epochs (2.3\,h on one T4) on 5{,}330 training chairs (ShapeNet plus our Objaverse and ABO chairs) and selected on 677 ShapeNet validation chairs (best validation IoU 0.497 at epoch 60, still rising). Table~\ref{tab:v2onet} compares it on the ShapeNet chair test split with the numbers reported in ONet's Table~1~\cite{mescheder2019onet}.
+
+\begin{table}[h]
+\centering
+\caption{Single-image reconstruction of ShapeNet chairs. Baselines are copied from ONet~\cite{mescheder2019onet}, Table~1. Ours: first 600 of the 1{,}355 test chairs, one fixed view (view 0). Our Chamfer-L1 is measured in units of the object's largest bounding-box edge (0.0297) and converted to ONet's unit (one tenth of that edge); the conversion assumes ONet's normalisation and is approximate.}
+\label{tab:v2onet}
+\begin{tabular}{lccc}
+\hline
+Method & IoU $\uparrow$ & Chamfer-L1 $\downarrow$ & Normal consistency $\uparrow$ \
+\hline
+3D-R2N2~\cite{choy2016r2n2} & 0.439 & 0.270 & 0.663 \
+PSGN & -- & 0.247 & -- \
+Pixel2Mesh & 0.396 & 0.265 & 0.746 \
+AtlasNet & -- & 0.209 & 0.791 \
+ONet~\cite{mescheder2019onet} & \textbf{0.501} & 0.228 & \textbf{0.823} \
+\hline
+GEN3D-Gen v2-chair (ours) & 0.491 & $\approx$0.297 & 0.818 \
+\hline
+\end{tabular}
+\end{table}
+
+Our F-score at 1\,\% is 0.365 (ONet does not report it). In IoU and normal consistency v2-chair is close to ONet and clearly ahead of 3D-R2N2 and Pixel2Mesh; its Chamfer distance is worse, i.e.\ the surface has more stray material away from the true shape (visible as blobs on hidden sides). The per-object IoU spread is large (25--75\,\% range 0.35--0.65): simple four-legged chairs are reconstructed well, unusual designs poorly. On our real wooden-chair photo v2-chair gives thinner, separated legs than v1-dining but a less connected back from the side (\texttt{outputs/dining\_vs\_v2.png}), so the demo offers both models. Since the validation curve had not flattened, longer training is the cheapest next improvement.
+
 
 \section{Planned Evaluation}
 \begin{itemize}[leftmargin=*]

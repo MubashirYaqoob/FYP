@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GEN3D Poster FYP-1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* A1 portrait (594 x 841 mm). Picture-first: header, hero (photo -> mesh), how it works, data, results, roadmap. */
+:root {
+  --paper: #fbfbfa; --ink: #15212f; --muted: #5a6573; --rule: #d9dde0; --card: #ffffff;
+  --gen: #0e7c70; --gen-soft: #e3f1ee; --next: #b8680c; --night: #15212f;
+  --display: "Space Grotesk", "Segoe UI", sans-serif;
+  --body: "Inter", "Segoe UI", sans-serif;
+}
+@page { size: 594mm 841mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { width: 594mm; height: 841mm; background: var(--paper); color: var(--ink); font: 400 20pt/1.35 var(--body);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow: hidden; }
+.poster { height: 100%; display: flex; flex-direction: column; }
+.pad { padding-left: 22mm; padding-right: 22mm; }
+h2 { font: 700 34pt/1 var(--display); margin: 0 0 7mm; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 6mm; }
+h2 small { font: 500 17pt/1 var(--body); color: var(--muted); letter-spacing: 0; }
+section { padding-top: 14mm; }
+img { display: block; }
+
+/* header */
+header { background: var(--night); color: #eef2f6; padding: 15mm 22mm 13mm; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10mm; }
+header h1 { font: 700 120pt/0.9 var(--display); margin: 0; letter-spacing: -.03em; }
+header .sub { font: 500 32pt/1.2 var(--display); margin-top: 5mm; color: #cfe9e4; }
+header .who { text-align: right; font-size: 17pt; line-height: 1.6; color: #c3cdd7; }
+header .who b { color: #fff; font-weight: 600; font-size: 19pt; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: 1fr 70mm 1fr 1fr; align-items: center; gap: 6mm; background: var(--card);
+  border: 0.6mm solid var(--rule); border-radius: 5mm; padding: 10mm 12mm 8mm; }
+.hero figure { margin: 0; display: grid; justify-items: center; gap: 4mm; }
+.hero img { height: 150mm; width: 100%; object-fit: contain; }
+.hero figcaption { font: 600 19pt/1.2 var(--display); }
+.hero figcaption span { display: block; font: 400 14pt/1.2 var(--body); color: var(--muted); text-align: center; }
+.big-arrow { display: grid; justify-items: center; gap: 3mm; text-align: center; }
+.big-arrow svg { width: 62mm; height: 22mm; }
+.big-arrow b { font: 700 22pt/1.1 var(--display); color: var(--gen); }
+.big-arrow small { font-size: 14pt; color: var(--muted); }
+
+/* how it works */
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; align-items: stretch; }
+.step { position: relative; display: grid; grid-template-rows: 84mm auto auto; justify-items: center; text-align: center; padding: 0 3mm; }
+.step + .step::before { content: ""; position: absolute; left: -4mm; top: 36mm; width: 8mm; height: 8mm;
+  border-top: 1.2mm solid var(--ink); border-right: 1.2mm solid var(--ink); transform: rotate(45deg); }
+.step img { height: 80mm; max-width: 100%; object-fit: contain; }
+.step .n { font: 700 15pt/1 var(--display); color: var(--gen); margin-top: 3mm; }
+.step .t { font: 600 19pt/1.15 var(--display); margin-top: 1.5mm; }
+.step .s { font-size: 14pt; color: var(--muted); margin-top: 1mm; line-height: 1.25; }
+
+/* data */
+.nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6mm; }
+.num { border-top: 1.4mm solid var(--ink); padding-top: 4mm; }
+.num b { display: block; font: 700 54pt/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.num span { font-size: 15pt; color: var(--muted); }
+.sources { margin-top: 6mm; font-size: 15pt; color: var(--muted); }
+.sources b { color: var(--ink); font-weight: 600; }
+
+/* results */
+.results { display: grid; grid-template-columns: 1.05fr 1fr; gap: 14mm; }
+.chart h3 { font: 600 20pt/1.2 var(--display); margin: 0 0 4mm; }
+.chart h3 span { font: 400 14pt var(--body); color: var(--muted); }
+.bars { display: grid; gap: 3mm; }
+.bar { display: grid; grid-template-columns: 52mm 1fr 22mm; align-items: center; gap: 4mm; font-size: 15.5pt; }
+.bar .track { height: 11mm; background: #eef0f1; border-radius: 1mm; overflow: hidden; }
+.bar .fill { height: 100%; background: #9aa6b2; }
+.bar.ours { font-weight: 700; }
+.bar.ours .fill { background: var(--gen); }
+.bar .v { font-variant-numeric: tabular-nums; text-align: right; }
+.chart + .chart { margin-top: 9mm; }
+.note { font-size: 13pt; color: var(--muted); margin-top: 4mm; }
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm 5mm; background: var(--card); border: 0.6mm solid var(--rule); border-radius: 5mm; padding: 7mm; align-items: center; }
+.gallery .cell { height: 78mm; display: grid; place-items: center; }
+.gallery img { max-height: 76mm; max-width: 100%; object-fit: contain; }
+.gallery .cap { font: 600 14pt var(--display); color: var(--muted); text-align: center; }
+.gallery .cap.g { color: var(--gen); }
+.headline { margin-top: 7mm; font: 600 22pt/1.3 var(--display); }
+.headline b { color: var(--gen); }
+
+/* roadmap */
+.road { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+.stage { border-radius: 5mm; padding: 11mm 12mm; display: grid; grid-template-columns: auto 1fr; gap: 3mm 7mm; align-items: center; }
+.stage.done { background: var(--gen-soft); border: 0.8mm solid var(--gen); }
+.stage.next { background: #fff; border: 0.8mm dashed var(--next); }
+.stage .mark { font: 700 44pt/1 var(--display); grid-row: span 2; }
+.stage.done .mark { color: var(--gen); } .stage.next .mark { color: var(--next); }
+.stage h3 { font: 700 24pt/1.1 var(--display); margin: 0; }
+.stage p { font-size: 15.5pt; margin: 0; color: #2f3b48; }
+
+footer { margin-top: auto; padding: 8mm 22mm 10mm; display: flex; justify-content: space-between; align-items: center; font-size: 14pt; color: var(--muted); border-top: 0.6mm solid var(--rule); }
+footer b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="poster">
+
+<header>
+  <div>
+    <h1>GEN3D</h1>
+    <div class="sub">One photo in, a 3D model out: trained by us</div>
+  </div>
+  <div class="who">
+    <b>Mubashir Yaqoob · Muhammad Uzair · Hadi Hassan</b><br>
+    Supervisor: <span>Supervisor Name</span><br>
+    Department of Computer Science, FAST-NUCES Peshawar<br>
+    Final Year Project, Part 1 (40%) · 2026
+  </div>
+</header>
+
+<section class="pad">
+  <div class="hero">
+    <figure><img src="img/fyp1/wood_photo.png" alt="photo of a wooden chair"><figcaption>Real photo</figcaption></figure>
+    <div class="big-arrow">
+      <svg viewBox="0 0 62 22"><path d="M2 11 H52" stroke="#0e7c70" stroke-width="3.2" fill="none"/><path d="M48 3 L60 11 L48 19 Z" fill="#0e7c70"/></svg>
+      <b>GEN3D-Gen</b>
+      <small>our model<br>~20 s on a laptop CPU</small>
+    </div>
+    <figure><img src="img/fyp1/wood_front.png" alt="generated mesh, front"><figcaption>Our 3D mesh <span>front</span></figcaption></figure>
+    <figure><img src="img/fyp1/wood_side.png" alt="generated mesh, side"><figcaption>&nbsp;<span>side (never seen in the photo)</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="pad">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><img src="img/fyp1/p1_photo.png" alt=""><div class="n">1</div><div class="t">Clean photo</div><div class="s">background off, 224 × 224</div></div>
+    <div class="step"><img src="img/fyp1/p2_features.png" alt=""><div class="n">2</div><div class="t">DINOv2 sees parts</div><div class="s">16 × 16 patch features</div></div>
+    <div class="step"><img src="img/fyp1/p3_projected.png" alt=""><div class="n">3</div><div class="t">3D points ask the photo</div><div class="s">pixel-aligned features</div></div>
+    <div class="step"><img src="img/fyp1/p4_front_slice.png" alt=""><div class="n">4</div><div class="t">Inside or outside?</div><div class="s">occupancy + colour MLPs</div></div>
+    <div class="step"><img src="img/fyp1/p6_mesh_front.png" alt=""><div class="n">5</div><div class="t">Mesh</div><div class="s">marching cubes 128³</div></div>
+  </div>
+</section>
+
+<section class="pad">
+  <h2>Data we built <small>labels and renders made by our own pipeline</small></h2>
+  <div class="nums">
+    <div class="num"><b>7,467</b><span>clean 3D objects</span></div>
+    <div class="num"><b>1,028</b><span>categories</span></div>
+    <div class="num"><b>100k</b><span>labelled points per object</span></div>
+    <div class="num"><b>16–24</b><span>rendered views per object</span></div>
+    <div class="num"><b>6,778</b><span>ShapeNet chairs for the benchmark</span></div>
+  </div>
+  <div class="sources">Sources: <b>Objaverse-LVIS</b> · <b>Amazon Berkeley Objects</b> · <b>ShapeNet</b> &nbsp;|&nbsp; Compute: free Kaggle T4 GPU</div>
+</section>
+
+<section class="pad">
+  <h2>Results <small>ShapeNet chair benchmark (Occupancy Networks protocol)</small></h2>
+  <div class="results">
+    <div>
+      <div class="chart">
+        <h3>Shape overlap (IoU) <span>higher is better</span></h3>
+        <div class="bars">
+          <div class="bar"><span>Pixel2Mesh</span><div class="track"><div class="fill" style="width:66.0%"></div></div><span class="v">0.396</span></div>
+          <div class="bar"><span>3D-R2N2</span><div class="track"><div class="fill" style="width:73.2%"></div></div><span class="v">0.439</span></div>
+          <div class="bar ours"><span>GEN3D (ours)</span><div class="track"><div class="fill" style="width:81.8%"></div></div><span class="v">0.491</span></div>
+          <div class="bar"><span>ONet</span><div class="track"><div class="fill" style="width:83.5%"></div></div><span class="v">0.501</span></div>
+        </div>
+      </div>
+      <div class="chart">
+        <h3>Surface direction (normal consistency) <span>higher is better</span></h3>
+        <div class="bars">
+          <div class="bar"><span>3D-R2N2</span><div class="track"><div class="fill" style="width:66.3%"></div></div><span class="v">0.663</span></div>
+          <div class="bar"><span>Pixel2Mesh</span><div class="track"><div class="fill" style="width:74.6%"></div></div><span class="v">0.746</span></div>
+          <div class="bar"><span>AtlasNet</span><div class="track"><div class="fill" style="width:79.1%"></div></div><span class="v">0.791</span></div>
+          <div class="bar ours"><span>GEN3D (ours)</span><div class="track"><div class="fill" style="width:81.8%"></div></div><span class="v">0.818</span></div>
+          <div class="bar"><span>ONet</span><div class="track"><div class="fill" style="width:82.3%"></div></div><span class="v">0.823</span></div>
+        </div>
+      </div>
+      <div class="note">IoU bars on a 0–0.6 scale, normal consistency on 0–1. Baselines from the ONet paper; ours on 600 test chairs.</div>
+    </div>
+    <div>
+      <div class="gallery">
+        <div class="cap">input</div><div class="cap g">our mesh · front</div><div class="cap g">side</div>
+        <div class="cell"><img src="img/fyp1/chairA_photo.png" alt=""></div>
+        <div class="cell"><img src="img/fyp1/chairA_front.png" alt=""></div>
+        <div class="cell"><img src="img/fyp1/chairA_side.png" alt=""></div>
+        <div class="cell"><img src="img/fyp1/chairB_photo.png" alt=""></div>
+        <div class="cell"><img src="img/fyp1/chairB_front.png" alt=""></div>
+        <div class="cell"><img src="img/fyp1/chairB_side.png" alt=""></div>
+      </div>
+      <div class="headline">Within <b>0.01 IoU</b> of Occupancy Networks after only <b>2.3 hours</b> of training on one free GPU.</div>
+    </div>
+  </div>
+</section>
+
+<section class="pad">
+  <div class="road">
+    <div class="stage done"><div class="mark">✓</div><h3>Stage 1 · Photo → 3D</h3><p>Data, own model, 4 trained versions, benchmark, web demo. <b>FYP-1</b></p></div>
+    <div class="stage next"><div class="mark">→</div><h3>Stage 2 · D-QEM low-poly</h3><p>Large-scale training, texture maps, own QEM + Transformer that keeps texture. <b>FYP-2</b></p></div>
+  </div>
+</section>
+
+<footer>
+  <span><b>Tools:</b> Python · PyTorch · DINOv2 · Blender · Kaggle · Gradio</span>
+  <span>FAST-NUCES Peshawar · FYP 2026</span>
+</footer>
+
+</div>
+</body>
+</html>

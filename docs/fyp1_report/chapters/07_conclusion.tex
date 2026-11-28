@@ -1,0 +1,49 @@
+\chapter{Conclusions and Future Work}
+\label{ch:conclusion}
+
+\section{Conclusions}
+In FYP-1 we completed Stage~1 of GEN3D. We built a class-agnostic dataset of 7{,}467 clean Objaverse objects with our own inside/outside labelling method and calibrated renders, and extended it with ABO and ShapeNet chairs. We designed, implemented and trained our own image-to-3D generator, GEN3D-Gen, in four versions. On the ShapeNet chair benchmark it reaches an IoU of 0.491 and a normal consistency of 0.818, close to Occupancy Networks (0.501 and 0.823). A web demo turns a photograph into a coloured, downloadable 3D mesh on an ordinary computer.
+
+\section{Limitations}
+\begin{itemize}
+  \item The training in FYP-1 was done at a small scale (a few thousand objects, a few hours on one free GPU) to check that the method works. It is a proof of concept, not the final model.
+  \item The hidden side of the object is guessed and often blobby; thin parts can be missing.
+  \item Colour is stored per vertex; there is no texture image yet.
+  \item The generator is specialised on chairs; other furniture categories are not yet trained.
+  \item Real photographs need a plain background; cluttered scenes are not supported.
+\end{itemize}
+
+\section{Future Work}
+\subsection{Training the Generator on Large Data}
+The generator models in this report were trained only to verify the approach: the data pipeline, the architecture, the training procedure and the evaluation all work, and the results are already close to a published method. In FYP-2 we will train the generator on a much larger dataset (all rendered Objaverse objects together with the full ABO and ShapeNet furniture data) and for longer, since the validation accuracy was still rising when our training stopped. We expect this to reduce the blobs on hidden sides and to recover thin parts better.
+
+\subsection{Stage 2: Texture-Aware Simplification}
+Stage~2 is the main novelty of GEN3D and will be carried out in FYP-2 in the following phases:
+\begin{enumerate}
+  \item \textbf{UV-aware QEM.} Our own QEM in which each vertex quadric covers position and texture coordinates, with UV seams locked; compared with the PyMeshLab implementation.
+  \item \textbf{Texture maps.} UV unwrapping with xatlas and baking of the predicted and photo colours into a texture image.
+  \item \textbf{D-QEM features and labels.} For every edge: length, dihedral angle, boundary and seam flags, QEM error, UV stretch, colour variance, valence and curvature. The label is the measured damage of collapsing that edge (geometric and texture error) minus its QEM cost.
+  \item \textbf{D-QEM Transformer.} An edge tokenizer and a Transformer encoder over patches of neighbouring edges predict the extra cost; $\lambda=0$ recovers plain QEM.
+  \item \textbf{Evaluation.} Original, PyMeshLab QEM, our QEM and D-QEM at 50\%, 25\% and 10\% of the faces, with Chamfer and Hausdorff distance for geometry and LPIPS and SSIM on rendered views for texture.
+  \item \textbf{Demo.} Further furniture categories (table, sofa, stool, cupboard) and the simplification panel with side-by-side comparison.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Plan for FYP-2.}
+\label{tab:plan}
+\small
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+Weeks & Work & Output \\
+\midrule
+1--3 & UV-aware QEM, comparison with PyMeshLab & \texttt{qem} module, comparison table \\
+2--4 & UV unwrapping and texture baking & textured .glb meshes \\
+3--6 & Edge features and labels & edge dataset \\
+6--9 & D-QEM Transformer training & checkpoint, loss curves \\
+1--8 & Generator: training on large data, further categories & final checkpoints \\
+10--12 & Full evaluation and ablations & results tables \\
+12--14 & Demo integration, final report and presentation & final system \\
+\bottomrule
+\end{tabularx}
+\end{table}

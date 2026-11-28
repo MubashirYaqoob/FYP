@@ -100,6 +100,8 @@ Source: "Evaluation Rubrics FYP I & II Combine.pdf", page 3. **All FYP-1 work is
 
 ## 3. ⭐ FINAL DELIVERABLE — FYP-1 (40%) — Ye end mein dikhana hai
 
+> **Update 2026-11-28 (team decision):** Stage 2 ka saara kaam (apna UV-aware QEM, D-QEM features + labels + Transformer, simplification evaluation table) **FYP-2** mein shift. FYP-1 = Stage 1 (generator + evaluation + demo) + docs. Demo ka low-poly panel band hai (`demo.show_simplify: false`). Neeche items 3, 4, 5 ab FYP-2 ke hain.
+
 ### Deliverables
 1. **Apna trained image-to-3D generator** — chair + table pe achhi geometry, basic texture (cup/cupboard bonus).
 2. **Generator evaluation** — IoU, Chamfer, F-score (SF3D sirf comparison baseline).

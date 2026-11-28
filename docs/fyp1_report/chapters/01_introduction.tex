@@ -1,0 +1,58 @@
+\chapter{Preliminaries and Introduction}
+
+Three-dimensional models are needed by games, augmented reality, online shops and education, but making one by hand takes an artist hours. Single-image 3D reconstruction promises to automate this: a user photographs an object and receives a 3D model. This chapter states the problem, the objectives and the scope of GEN3D, and explains how the work is divided between the two parts of the final year project.
+
+\section{Background}
+A 3D model is usually stored as a \emph{mesh}: a set of vertices joined into triangles, with colour stored per vertex or in a texture image. Learning-based methods can now predict such a mesh from one photograph~\cite{mescheder2019onet}. The resulting meshes, however, contain tens or hundreds of thousands of triangles, which is too heavy for mobile devices and web pages. They are normally reduced with Quadric Error Metric (QEM) edge collapse~\cite{garland1997qem}, which removes the edges whose removal changes the geometry least. Because QEM looks only at geometry, it smears colours, logos and edges of the texture.
+
+\section{Problem Statement}
+Given a single RGB photograph of an object, produce a low-polygon 3D mesh whose shape and texture remain faithful to the object. Existing image-to-3D models output high-polygon meshes, and existing simplification methods reduce polygons without measuring texture damage, so no available pipeline delivers both a low polygon count and a preserved texture from one image.
+
+\section{Proposed Solution}
+GEN3D works in two stages (Figure~\ref{fig:stages}):
+\begin{itemize}
+  \item \textbf{Stage 1, image to 3D (GEN3D-Gen).} Our own generator, built on a pretrained and fine-tuned image encoder, predicts for every 3D point whether it lies inside the object and what colour it has. A coloured mesh is extracted from this prediction.
+  \item \textbf{Stage 2, texture-aware simplification (D-QEM).} A QEM variant that includes texture coordinates, plus a Transformer that learns how much damage each edge collapse does to the texture:
+  $\text{cost}(e) = \text{QEM}(e) + \lambda \cdot \text{Transformer}(e)$.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm,
+  b/.style={draw, align=center, font=\footnotesize, minimum height=10mm, text width=20mm},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  \node[b] (p) {Photo};
+  \node[b, right=of p] (e) {DINOv2\\encoder};
+  \node[b, right=of e] (m) {Occupancy +\\texture MLPs};
+  \node[b, right=of m] (mc) {Marching\\cubes};
+  \node[b, right=of mc, dashed] (d) {D-QEM\\simplifier};
+  \foreach \x/\y in {p/e,e/m,m/mc} \draw[arr] (\x) -- (\y);
+  \draw[arr, dashed] (mc) -- (d);
+  \node[draw, fit=(p)(mc), inner sep=3mm, label={[font=\footnotesize]above:Stage 1 (FYP-1)}] {};
+  \node[draw, dashed, fit=(d), inner sep=3mm, label={[font=\footnotesize]above:Stage 2 (FYP-2)}] {};
+\end{tikzpicture}
+\caption{The two stages of GEN3D. Stage 1 is the subject of this report.}
+\label{fig:stages}
+\end{figure}
+
+\section{Objectives}
+\subsection{FYP-1 (this report)}
+\begin{enumerate}
+  \item Build a large, clean training dataset with inside/outside labels and calibrated renders.
+  \item Design, implement and train our own image-to-3D generator (Stage 1).
+  \item Evaluate the generator with the published protocol of Occupancy Networks.
+  \item Provide a web demo that turns a photograph into a coloured 3D mesh.
+  \item Produce the analysis and design documents and this report.
+\end{enumerate}
+\subsection{FYP-2}
+\begin{enumerate}
+  \item Implement the UV-aware, seam-locked QEM and compare it with an existing implementation.
+  \item Build the D-QEM edge features and labels, train the Transformer and evaluate it against QEM.
+  \item Add UV unwrapping and texture baking, extend to further furniture categories, and add Stage 2 to the demo.
+\end{enumerate}
+
+\section{Scope}
+The generator is trained class-agnostically on many object categories and specialised on chairs, which are the focus of the demo and of the benchmark comparison. Input is a single photograph with a plain or transparent background. Output colour in FYP-1 is stored per vertex; texture images are FYP-2 work.
+
+\section{Report Organisation}
+Chapter~\ref{ch:lit} reviews related work. Chapter~\ref{ch:design} gives the requirements and system design. Chapter~\ref{ch:stage1} describes the Stage~1 work phase by phase, and Chapter~\ref{ch:results} reports the results. Chapter~\ref{ch:challenges} lists the problems we met and how we solved them, and Chapter~\ref{ch:conclusion} concludes and plans Stage~2.
